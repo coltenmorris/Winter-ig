@@ -46,6 +46,14 @@ def stats(row: sqlite3.Row | None) -> dict | None:
     return d
 
 
+def partner_brands() -> list[str]:
+    """Brand names for the media kit's partnerships section, from partners.json."""
+    try:
+        return [b for b in json.loads((ROOT / "partners.json").read_text()).get("brands", []) if b]
+    except (OSError, ValueError):
+        return []
+
+
 def _num(v):
     return float(v) if v not in (None, "", "None") else None
 
@@ -137,6 +145,7 @@ def build():
         "views_30d": float(setting("views_30d")) if setting("views_30d") not in (None, "", "None") else None, "reels": reels,
         "created": os.getenv("ACCOUNT_CREATED") or "June 15th, 2026",
         "contact": os.getenv("CONTACT_EMAIL") or None, "tagline": os.getenv("CREATOR_TAGLINE") or None,
+        "partners": partner_brands(),
         "updated": datetime.now(timezone.utc).astimezone(TZ).strftime("%B %-d, %Y"),
     }
     conn.close()

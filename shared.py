@@ -243,6 +243,13 @@ a {{ color: {FERNB}; }}
 .split {{ display:flex; height: 6px; margin: 10px 0 10px; }}
 .legend {{ color:{STONE}; font-size:.9rem; }}
 .legend i {{ display:inline-block; width:10px; height:10px; margin-right:6px; }}
+/* Brand partnerships: names only */
+ul.brands, ul.brands li {{ margin-left: 0 !important; padding-left: 0 !important; }}
+ul.brands li {{ margin: 0 !important; }}
+.brands {{ list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  border-top: 1px solid {RULE_C}; }}
+.brands li {{ padding: 20px 4px; border-bottom: 1px solid {RULE_C}; font-weight: 700; font-size: clamp(1.15rem, 2vw, 1.4rem);
+  letter-spacing: -.02em; text-transform: uppercase; color: {MIST}; }}
 .foot {{ color:{STONE}; font-size:.85rem; margin-top: 4.5rem; padding-top: 14px; border-top:1px solid {RULE_C}; }}
 
 /* Streamlit widgets */

@@ -151,9 +151,11 @@ else:
                 f'<dt>Forward taps</dt><dd>{fmt_num(r["taps_forward"])}</dd><dt>Exits</dt><dd>{fmt_num(r["exits"])}</dd></dl></div>')
 
     by_day = list(stories.groupby(stories["posted_at"].dt.date))[::-1]
-    show_all = st.session_state.get("st_all", False)
+    # Only the latest day with stories shows at first; "Load more" adds earlier days a few at a time.
+    STEP = 3
+    shown = st.session_state.get("st_shown", 1)
     blocks = []
-    for d, g in (by_day if show_all else by_day[:7]):
+    for d, g in by_day[:shown]:
         first, last = g["sv"].iloc[0], g["sv"].iloc[-1]
         hold = (f" {last / first:.1%} of first-story viewers stayed to the last."
                 if len(g) > 1 and pd.notna(first) and first and pd.notna(last) else "")
@@ -161,9 +163,11 @@ else:
                       f'{"story" if len(g) == 1 else "stories"}.{hold}</span></div>'
                       f'<div class="sgrid">{"".join(s_card(r) for _, r in g.iterrows())}</div></div>')
     st.markdown("".join(blocks), unsafe_allow_html=True)
-    if len(by_day) > 7 and not show_all:
-        if st.button(f"Show {len(by_day) - 7} earlier days"):
-            st.session_state["st_all"] = True
+    left = len(by_day) - shown
+    if left > 0:
+        n = min(STEP, left)
+        if st.button(f"Load more ({n} earlier day{'' if n == 1 else 's'}, {left} left)", key="st_more"):
+            st.session_state["st_shown"] = shown + STEP
             st.rerun()
 
 # ---------------- when to post ----------------

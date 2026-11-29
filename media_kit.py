@@ -1,5 +1,7 @@
 """Partner-facing media kit."""
 import html
+import json
+from pathlib import Path
 from datetime import datetime
 
 import pandas as pd
@@ -312,8 +314,17 @@ for i, (_, r) in enumerate(top.iterrows()):
 st.markdown('<div class="reels">' + "".join(cards) + "</div>", unsafe_allow_html=True)
 
 # ---------------- brand partnerships ----------------
-if not ads.empty:
+# Brand names from partners.json, then sponsored-reel stats if any reels are tagged as ads
+try:
+    partners = [b for b in json.loads((Path(__file__).parent / "partners.json").read_text()).get("brands", []) if b]
+except (OSError, ValueError):
+    partners = []
+if partners or not ads.empty:
     st.markdown("## Brand partnerships")
+if partners:
+    st.markdown(f'<p class="lede">Brands @{esc(handle)} has partnered with.</p><ul class="brands">'
+                + "".join(f"<li>{esc(b)}</li>" for b in partners) + "</ul>", unsafe_allow_html=True)
+if not ads.empty:
     ad_main = "views" if ads["views"].notna().any() else "likes"
     a_avg, o_avg = ads[ad_main].mean(), t[ad_main].mean() if not t.empty else None
     a_eng = ads["engagement_rate"].mean()
