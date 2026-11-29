@@ -109,6 +109,11 @@ h3 { font-size: 1.05rem; letter-spacing: -.01em; margin: 0 0 12px; font-weight: 
 .bars .pct { text-align: right; color: var(--stone); font-size: .92rem; }
 svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
 svg.chart text { font-family: var(--sans); font-size: 11px; fill: var(--stone); }
+/* Brand partnerships: names only */
+.brands { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  border-top: 1px solid var(--rule); }
+.brands li { padding: 20px 4px; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: clamp(1.15rem, 2vw, 1.4rem);
+  letter-spacing: -.02em; text-transform: uppercase; color: var(--mist); }
 .foot { color: var(--stone); font-size: .85rem; margin-top: 4.5rem; padding-top: 14px; border-top: 1px solid var(--rule); }
 
 /* Controls */
@@ -282,6 +287,7 @@ table.ms td { font-size: 1.15rem; font-weight: 700; letter-spacing: -.03em; }
 .scard .st-v span { font-weight: 400; font-size: .8rem; color: var(--stone); letter-spacing: 0; }
 .scard dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 6px 0 0; font-size: .82rem; }
 .scard dt { color: var(--stone); } .scard dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+#stmore span { color: var(--stone); font-weight: 400; }
 .more { margin-top: 22px; font: 500 .92rem var(--sans); color: var(--mist); background: none; border: 1px solid var(--rule); padding: 10px 18px; cursor: pointer; }
 .more:hover { border-color: var(--stone); }
 div.daycard { cursor: default; }

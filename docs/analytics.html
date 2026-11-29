@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Creator Analytics</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=202611290327">
-<link rel="stylesheet" href="thermal.css?v=202611290327">
+<link rel="stylesheet" href="style.css?v=202611290437">
+<link rel="stylesheet" href="thermal.css?v=202611290437">
 <script>try{if(localStorage.getItem("bg")==="static")document.documentElement.classList.add("bg-static")}catch(e){}</script>
 </head>
 <body>
@@ -67,7 +67,7 @@
   <div class="glass" id="list"></div>
   <div class="foot">Data from the Instagram API, refreshed by the daily sync.</div>
 </div>
-<script src="data.js?v=202611290327"></script>
+<script src="data.js?v=202611290437"></script>
 <script>
 if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   document.addEventListener("DOMContentLoaded", () => {
@@ -81,7 +81,7 @@ if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   window.__EMPTY = true;
 }
 </script>
-<script src="common.js?v=202611290327"></script>
+<script src="common.js?v=202611290437"></script>
 <script>
 if (!window.__EMPTY) {
 mark("an");
@@ -142,11 +142,19 @@ $("kpis").innerHTML = `<div><div class="v">${fmt(fol)}</div><div class="k">Follo
     return `<div class="sday"><div class="sday-h"><b>${fmtDate(k + "T12:00", { weekday: "short", month: "short", day: "numeric" })}</b>
       <span>${L.length} ${L.length === 1 ? "story" : "stories"}.${hold}</span></div><div class="sgrid">${L.map(card).join("")}</div></div>`;
   };
-  const SHOW = 7;
-  $("stdays").innerHTML = keys.slice(0, SHOW).map(day).join("") +
-    (keys.length > SHOW ? `<button class="more" id="stmore">Show ${keys.length - SHOW} earlier day${keys.length - SHOW === 1 ? "" : "s"}</button>` : "");
+  // Only the latest day with stories shows at first; "Load more" adds earlier days a few at a time.
+  const STEP = 3;
+  let shown = 1;
+  const moreLabel = () => { const left = keys.length - shown, n = Math.min(STEP, left);
+    return `Load more <span>(${n} earlier day${n === 1 ? "" : "s"}, ${left} left)</span>`; };
+  $("stdays").innerHTML = `<div id="stlist">${keys.slice(0, shown).map(day).join("")}</div>` +
+    (keys.length > shown ? `<button class="more" id="stmore">${moreLabel()}</button>` : "");
   const more = $("stmore");
-  if (more) more.onclick = () => { more.insertAdjacentHTML("beforebegin", keys.slice(SHOW).map(day).join("")); more.remove(); };
+  if (more) more.onclick = () => {
+    $("stlist").insertAdjacentHTML("beforeend", keys.slice(shown, shown + STEP).map(day).join(""));
+    shown += STEP;
+    if (shown >= keys.length) more.remove(); else more.innerHTML = moreLabel();
+  };
 })();
 
 // ---------- period summary ----------

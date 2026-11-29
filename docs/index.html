@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Media Kit</title>
 <meta name="description" content="Instagram creator media kit with audience and performance stats.">
-<link rel="stylesheet" href="style.css?v=202611290327">
-<link rel="stylesheet" href="thermal.css?v=202611290327">
+<link rel="stylesheet" href="style.css?v=202611290437">
+<link rel="stylesheet" href="thermal.css?v=202611290437">
 <script>try{if(localStorage.getItem("bg")==="static")document.documentElement.classList.add("bg-static")}catch(e){}</script>
 </head>
 <body>
@@ -15,7 +15,7 @@
   <nav class="top"><a href="index.html" data-p="kit">Media kit</a><a href="analytics.html" data-p="an">Analytics</a></nav>
   <main id="app"></main>
 </div>
-<script src="data.js?v=202611290327"></script>
+<script src="data.js?v=202611290437"></script>
 <script>
 if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   document.addEventListener("DOMContentLoaded", () => {
@@ -29,7 +29,7 @@ if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   window.__EMPTY = true;
 }
 </script>
-<script src="common.js?v=202611290327"></script>
+<script src="common.js?v=202611290437"></script>
 <script>
 if (!window.__EMPTY) {
 mark("kit");
@@ -160,12 +160,16 @@ html += `<h2>Top reels</h2><div class="seg" role="group" aria-label="Top reels r
   <button data-r="all" aria-pressed="true">All time</button><button data-r="90" aria-pressed="false">Last 90 days</button></div>
   <div id="topbody">${topCards("all")}</div>`;
 
-// Brand partnerships
+// Brand partnerships: brand names from partners.json, then sponsored-reel stats if any reels are tagged as ads
+const PARTNERS = D.partners || [];
+if (PARTNERS.length || ADS.length) html += `<h2>Brand partnerships</h2>`;
+if (PARTNERS.length) html += `<p class="lede">Brands @${esc(P.username)} has partnered with.</p>
+  <ul class="brands">${PARTNERS.map(b => `<li>${esc(b)}</li>`).join("")}</ul>`;
 if (ADS.length) {
   const aVals = ADS.map(r => val(r)).filter(v => v != null), aAvg = avg(aVals), oAvg = avg(R.map(r => val(r)).filter(v => v != null));
   const aEng = avg(ADS.map(r => r.total.engagement).filter(v => v != null));
   const brands = [...new Set(ADS.map(r => r.brand).filter(Boolean))];
-  html += `<h2>Brand partnerships</h2><p class="lede">Sponsored posts and reels${brands.length ? " for " + brands.map(esc).join(", ") : ""}, and how they typically perform.</p>
+  html += `<p class="lede"${PARTNERS.length ? ' style="margin-top:34px"' : ""}>Sponsored posts and reels${brands.length ? " for " + brands.map(esc).join(", ") : ""}, and how they typically perform.</p>
   <section class="board glass" style="margin-top:8px">
     <div><div class="v">${ADS.length}</div><div class="k">Sponsored ${ADS.length === 1 ? "post" : "posts"}</div></div>
     <div><div class="v">${fmt(aAvg)}</div><div class="k">Average ${MAIN_LABEL} per ad</div>${oAvg ? `<div class="k" style="color:var(--fern);margin-top:4px">${aAvg >= oAvg ? "+" : ""}${Math.round((aAvg / oAvg - 1) * 100)}% vs. a typical reel</div>` : ""}</div>
