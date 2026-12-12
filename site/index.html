@@ -110,8 +110,11 @@ function renderAudience(name) {
   const demo = AUD[name], PREV = AUD_PREV[name] || {}, hasPrev = Object.keys(PREV).length > 0;
   const prevShare = (key, k) => { const t = totalFor(PREV, key); return t ? ((PREV[key] || {})[k] || 0) / t : 0; };
   // Month-over-month change in percentage points; green arrow only when it went up.
-  const change = (p, key, k) => { if (!PREV[key]) return ""; const d = Math.round((p - prevShare(key, k)) * 100);
-    return d > 0 ? `<span class="chg"><span class="up">&#9650;</span> +${d} pts</span>` : `<span class="chg">${d === 0 ? "no change" : d + " pts"}</span>`; };
+  // Shares move slowly, so changes under 1 point show one decimal; only a true standstill says "no change".
+  const change = (p, key, k) => { if (!PREV[key]) return ""; const raw = (p - prevShare(key, k)) * 100;
+    const d = Math.abs(raw) < 1 ? Math.round(raw * 10) / 10 : Math.round(raw);
+    const s = Math.abs(d) < 1 ? d.toFixed(1) : String(d);
+    return d > 0 ? `<span class="chg"><span class="up">&#9650;</span> +${s} pts</span>` : `<span class="chg">${d === 0 ? "no change" : s.replace("-", "&minus;") + " pts"}</span>`; };
   const bars = (obj, { sortByValue = true, top = 6, names = {}, key } = {}) => {
     let rows = Object.entries(obj); const tot = totalFor(demo, key), pv = PREV[key];
     rows = sortByValue ? rows.sort((a, b) => b[1] - a[1]).slice(0, top) : rows.sort();
