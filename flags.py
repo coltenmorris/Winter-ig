@@ -42,7 +42,7 @@ def save_flags(flags: dict, message: str) -> tuple[bool, str]:
     text = json.dumps(flags, indent=2, sort_keys=True) + "\n"
     FLAGS_PATH.write_text(text)
     token = _secret("GITHUB_TOKEN")
-    repo = _secret("GITHUB_REPO") or "coltenmorris/Winter-ig"
+    repo = _secret("GITHUB_REPO") or "coltenmorris/winter-ig"
     if not token:
         return False, ("Saved for now, but it will reset on the next redeploy. Add a GITHUB_TOKEN secret "
                        "in the app settings to keep tags permanently.")
