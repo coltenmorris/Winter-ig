@@ -261,7 +261,12 @@ table.ms td { font-size: 1.15rem; font-weight: 700; letter-spacing: -.03em; }
   .rl .hide-sm { display: none; }
   .ps { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); padding: 10px 12px; font-size: .86rem; }
   .ps .hide-sm { display: none; }
-  .wk { grid-template-columns: 4.2rem repeat(7, minmax(0, 1fr)); gap: 3px; font-size: .7rem; }
+  .wk { grid-template-columns: 3.6rem repeat(7, minmax(0, 1fr)); gap: 2px; font-size: .68rem; }
+  .wk .c { font-size: .58rem; letter-spacing: -.03em; overflow: hidden; white-space: nowrap; padding: 0 1px; }
+  .wk .h { padding-left: 0; }
+  .ps.head { font-size: .72rem; }
+  .ps { gap: 0 8px; }
+  .demo-age { margin-top: 22px; }
   table.ms th, table.ms td { padding: 8px 3px; font-size: .82rem; }
   table.ms td { font-size: .98rem; }
   .mbody { padding: 18px 16px; }
