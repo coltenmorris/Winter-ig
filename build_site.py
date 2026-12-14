@@ -74,9 +74,33 @@ def build():
         aged = [((datetime.fromisoformat(s["captured_date"]).date() - posted.date()).days, s) for s in snaps]
 
         def at(day, slack):
+            """Stats at `day` days old: the sync closest after that mark, or, when the syncs around it
+            were missed, an estimate drawn on a straight line between the syncs just before and after
+            (at most 12 days apart), marked est so the page shows it as approximate."""
+            before = None
             for age, s in aged:
                 if age >= day:
-                    return stats(s) if age <= day + slack else None
+                    if age <= day + slack:
+                        return stats(s)
+                    if before is None or age - before[0] > 12 or before[0] < 0:
+                        return None
+                    lo, hi = stats(before[1]), stats(s)
+                    f = (day - before[0]) / (age - before[0])
+                    mid = {}
+                    for k, v in hi.items():
+                        a = lo.get(k)
+                        mid[k] = (v if a is None or v is None or not isinstance(v, (int, float)) or isinstance(v, bool) else
+                                  round(a + (v - a) * f, 4 if k in ("engagement", "skip_rate") else 1))
+                    for k in ("views", "reach", "likes", "comments", "shares", "saved", "interactions", "total_interactions"):
+                        if isinstance(mid.get(k), float):
+                            mid[k] = int(round(mid[k]))
+                    last = stats(snaps[-1])  # an estimate never shows more than the reel has today
+                    for k, v in mid.items():
+                        if isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(last.get(k), int) and v > last[k]:
+                            mid[k] = last[k]
+                    mid["est"] = True
+                    return mid
+                before = (age, s)
             return None
 
         caption = m["caption"] or ""
@@ -102,7 +126,8 @@ def build():
 
     followers = [{"date": r["captured_date"], "n": r["followers"]}
                  for r in conn.execute("SELECT captured_date, followers FROM account_snapshots ORDER BY captured_date")]
-    daily = [{"date": r["captured_date"], "views": r["views"], "reach": r["reach"]}
+    daily = [{"date": r["captured_date"], "views": r["views"], "reach": r["reach"],
+              "inter": r["total_interactions"]}
              for r in conn.execute("SELECT * FROM account_daily ORDER BY captured_date")]
     all_demo = {}
     for r in conn.execute("SELECT breakdown, label, value FROM demographics"):

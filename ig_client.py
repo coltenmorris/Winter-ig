@@ -162,6 +162,22 @@ class InstagramClient:
                 pass
         return out
 
+    def account_day(self, day) -> dict:
+        """Account-wide totals (reach, views, accounts engaged, interactions) for one past day,
+        used to fill days a sync missed. `day` is a date in the local (Pacific) time zone."""
+        import time
+        from datetime import datetime
+        since = int(time.mktime(datetime(day.year, day.month, day.day).timetuple()))
+        out = {}
+        for m in ["reach", "views", "accounts_engaged", "total_interactions"]:
+            try:
+                r = self._get(f"{self.uid}/insights", {"metric": m, "period": "day", "metric_type": "total_value",
+                                                       "since": since, "until": since + 86400})
+                out[m] = r["data"][0]["total_value"]["value"]
+            except (InstagramError, KeyError, IndexError):
+                pass
+        return out
+
     def account_total(self, metric: str, days: int = 30):
         """Account-wide total for the last `days` days. Instagram allows at most 30 days per request,
         so longer spans are added up from back-to-back 30-day windows."""
