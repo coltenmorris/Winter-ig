@@ -1,13 +1,11 @@
 name: Daily Instagram sync
 
-# Runs at 12 AM, 10 AM and 5 PM Pacific. GitHub schedules in UTC and Pacific shifts an hour for
-# daylight saving, so both UTC times are listed for each slot and the first step skips the one that
-# doesn't land on the right Pacific hour.
+# Aims for about three syncs a day. GitHub often starts scheduled runs hours late or skips them,
+# so the schedule fires every two hours and the first step only lets a run go ahead when the last
+# full sync was 7 or more hours ago. A late or skipped run is simply made up by the next one.
 on:
   schedule:
-    - cron: "4 7,8 * * *"     # 12 AM Pacific (7 UTC in PDT, 8 UTC in PST)
-    - cron: "4 17,18 * * *"   # 10 AM Pacific
-    - cron: "4 0,1 * * *"     # 5 PM Pacific
+    - cron: "4 */2 * * *"
   workflow_dispatch:         # lets you run it anytime from the Actions tab
   push:
     branches: [main]
@@ -26,19 +24,21 @@ jobs:
     env:
       TZ: America/Los_Angeles   # snapshot dates follow Pacific days, like the dashboard
     steps:
-      - name: Check it's 12 AM, 10 AM or 5 PM Pacific
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100   # enough history to find the last full sync below
+
+      - name: Only sync if the last full sync was 7+ hours ago
         id: when
         run: |
-          hour=$(date +%H)
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$hour" = "00" ] || [ "$hour" = "10" ] || [ "$hour" = "17" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          last=$(git log -1 --format=%ct --grep='^Instagram stats' || true)
+          age=$(( ( $(date +%s) - ${last:-0} ) / 3600 ))
+          if [ "$age" -ge 7 ]; then
+            echo "Last full sync was ${age} hours ago; syncing now."; echo "run=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Skipping: it's ${hour}:xx Pacific (this is the daylight-saving twin of a scheduled slot)."
-            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Last full sync was ${age} hours ago; skipping."; echo "run=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - uses: actions/checkout@v4
-        if: steps.when.outputs.run == 'true'
 
       - uses: actions/setup-python@v5
         if: steps.when.outputs.run == 'true'

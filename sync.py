@@ -92,6 +92,14 @@ def run_sync(log=print, include_photos: bool = True) -> int:
     db.save_profile(conn, me)
     yesterday = (date.today() - timedelta(days=1)).isoformat()
     db.upsert_account_daily(conn, yesterday, client.account_daily())
+    # Fill any of the last 45 days a sync missed (GitHub sometimes skips or delays scheduled runs).
+    have = {r[0] for r in conn.execute("SELECT captured_date FROM account_daily")}
+    for back in range(2, 46):
+        d = date.today() - timedelta(days=back)
+        if d.isoformat() not in have:
+            got = client.account_day(d)
+            if got:
+                db.upsert_account_daily(conn, d.isoformat(), got)
     # True 30-day totals straight from Instagram (no need to wait for 30 days of daily syncs)
     for metric in ("views", "reach"):
         try:

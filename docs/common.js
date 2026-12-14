@@ -76,9 +76,10 @@ function cell(s, k) {
   if (!s) return `<span class="na">not captured</span>`;
   const v = s[k];
   if (v === null || v === undefined) return `<span class="na">n/a</span>`;
-  if (k === "engagement") return pct(v);
-  if (k === "watch_s") return v.toFixed(1) + "s";
-  return fmt(v);
+  const est = s.est ? `<span class="na" title="Estimated: the syncs around this mark were missed">≈</span>` : "";
+  if (k === "engagement") return est + pct(v);
+  if (k === "watch_s") return est + v.toFixed(1) + "s";
+  return est + fmt(v);
 }
 
 function openReel(id) {
@@ -98,8 +99,9 @@ function openReel(id) {
       ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">Open on Instagram</a>` : ""}
     </div></div>
     <table class="ms"><thead><tr><th></th><th>First 24 hours</th><th>First week</th><th>To date</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">Each column uses the daily sync closest to that mark. "Not captured" means the reel was posted before
-      daily tracking began, or that mark hasn't arrived yet.</p>
+    <p class="note">Each column uses the daily sync closest to that mark. ≈ means the syncs around that mark were missed, so it's
+      estimated from the syncs just before and after. "Not captured" means the reel was posted before daily tracking began,
+      or that mark hasn't arrived yet.</p>
     ${r.series.length > 1 ? `<h3 style="margin-top:18px">${HAS_VIEWS ? "Views" : "Likes"} since posting</h3>` + lineChart(r.series, { h: 170 }) : ""}
   </div>`;
   dlg.showModal();
