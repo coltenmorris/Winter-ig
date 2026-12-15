@@ -148,7 +148,8 @@ def inject_css():
 @import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap');
 html, body, [class*="st-"], .stMarkdown, button, input, textarea, select {{ font-family: '{FONT}', 'Helvetica Neue', Arial, sans-serif; }}
 [data-testid="stIconMaterial"], .material-symbols-rounded, [class*="material-symbols"] {{ font-family: 'Material Symbols Rounded' !important; }}
-.stApp {{ background: {ABYSS}; color: {MIST}; font-feature-settings: "tnum" 1; }}
+.stApp {{ background: {ABYSS}; color: {MIST}; font-feature-settings: "ss01" 1; }}
+.stApp td, .stApp th {{ font-feature-settings: "ss01" 1, "tnum" 1; }}
 .stApp::before {{ content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
   background: radial-gradient(50% 38% at 62% -6%, rgba(211,219,207,.10), transparent 70%),
               radial-gradient(40% 30% at 8% 100%, rgba(78,106,71,.16), transparent 70%); }}

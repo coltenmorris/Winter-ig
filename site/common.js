@@ -131,14 +131,21 @@ function sectionRail() {
   const nav = document.createElement("nav"); nav.className = "rail"; nav.setAttribute("aria-label", "Sections");
   nav.innerHTML = hs.map(h => `<a href="#${h.id}">${esc(h.textContent)}</a>`).join("");
   document.body.append(zone, nav);
+  // Analytics page: the same links as a sticky bar near the top
+  const jump = document.getElementById("jump");
+  if (jump) { jump.innerHTML = nav.innerHTML; document.body.classList.add("has-jump"); }
+  const bars = jump ? [nav, jump] : [nav];
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  nav.addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault();
+  bars.forEach(b => b.addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault();
     document.getElementById(a.hash.slice(1)).scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-    history.replaceState(null, "", a.hash); });
+    history.replaceState(null, "", a.hash); }));
   // Mark the section currently on screen
-  const links = new Map([...nav.querySelectorAll("a")].map(a => [a.hash.slice(1), a]));
+  const links = bars.flatMap(b => [...b.querySelectorAll("a")]);
+  let last = null;
   const mark = () => { let cur = hs[0];
     for (const h of hs) if (h.getBoundingClientRect().top < innerHeight * 0.35) cur = h;
-    links.forEach((a, id) => a.setAttribute("aria-current", id === cur.id)); };
+    links.forEach(a => a.setAttribute("aria-current", a.hash.slice(1) === cur.id));
+    if (jump && cur !== last) { last = cur; const on = jump.querySelector('[aria-current="true"]');
+      if (on) jump.scrollLeft = on.offsetLeft - (jump.clientWidth - on.offsetWidth) / 2; } };
   addEventListener("scroll", mark, { passive: true }); mark();
 }
