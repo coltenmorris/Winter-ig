@@ -340,3 +340,9 @@ h2[id] { scroll-margin-top: 24px; }
 .winseg { margin: 40px 0 0; }
 .winseg + .board { margin-top: 12px; }
 .note.refreshed { margin-top: 22px; }
+
+/* Change vs the previous period */
+.chg { display: inline-flex; align-items: center; gap: 3px; margin-top: 8px; font-size: .86rem; font-weight: 600; letter-spacing: 0; line-height: 1; }
+.chg.up { color: var(--fern); } .chg.down { color: var(--lamp); } .chg.flat { color: var(--stone); font-weight: 500; }
+.chg span[aria-hidden] { font-size: .7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

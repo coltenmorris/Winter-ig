@@ -27,6 +27,40 @@ function headlinePool() {
   const recent = organic.filter(r => age(r) <= 90 && age(r) >= 3);
   return recent.length >= 3 ? { reels: recent, label: "last 90 days" } : { reels: organic, label: "all time" };
 }
+// ---------- change vs the previous period ("▲ 12%") ----------
+// Reels from the window just before the current one: for "last 30 days", reels 31-60 days old.
+function prevPool(w) {
+  const n = +w; if (!n) return [];
+  return D.reels.filter(r => r.kind !== "post" && (n !== 90 || !r.ad) && ageDays(r) > n && ageDays(r) <= 2 * n);
+}
+// pts: show the difference in percentage points (for rates like engagement) instead of a % change.
+function chg(cur, prev, what, { pts = false } = {}) {
+  if (cur == null || prev == null || !isFinite(cur) || !isFinite(prev) || (!pts && prev === 0)) return "";
+  const d = pts ? (cur - prev) * 100 : (cur - prev) / Math.abs(prev) * 100, a = Math.abs(d);
+  const txt = pts ? a.toFixed(1) + " pts" : (a >= 10 ? Math.round(a) : a.toFixed(1)) + "%";
+  if (a < 0.05) return `<span class="chg flat" title="${esc(what)}">no change</span>`;
+  const up = d > 0;
+  return `<span class="chg ${up ? "up" : "down"}" title="${esc(what)}"><span aria-hidden="true">${up ? "▲" : "▼"}</span>` +
+    `<span class="sr">${up ? "up" : "down"} </span>${txt}</span>`;
+}
+// Views change between two sets of reels, compared at the same age (first week, else first 24 hours),
+// since newer reels are still collecting views. Nothing when either side has fewer than 3 to compare.
+function viewsChg(cur, prev, w) {
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  for (const [k, name] of [["week", "First-week"], ["h24", "First-24-hour"]]) {
+    const a = cur.map(r => r[k] && r[k].views).filter(v => v != null), b = prev.map(r => r[k] && r[k].views).filter(v => v != null);
+    if (a.length >= 3 && b.length >= 3)
+      return chg(avg(a), avg(b), `${name} views per reel vs the ${w} days before (${a.length} vs ${b.length} reels)`);
+  }
+  return "";
+}
+// Followers about n days before the latest count, or null if the history doesn't go back that far.
+function followersAgo(n) {
+  const f = D.followers || []; if (f.length < 2) return null;
+  const last = f[f.length - 1], cut = new Date(Date.parse(last.date) - n * 864e5).toISOString().slice(0, 10);
+  let base = null; for (const x of f) if (x.date <= cut) base = x;
+  return base;
+}
 // Age in days from the real posting moment, independent of the viewer's time zone.
 const ageDays = r => (Date.now() - (r.ts ?? Date.parse(r.posted))) / 864e5;
 // Render a long list showing only the first few rows, with a Show more / Show less button after it.

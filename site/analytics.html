@@ -101,10 +101,14 @@ const HP = headlinePool();  // same reels as the media kit's averages
 const mains = HP.reels.map(r => val(r)).filter(v => v != null);
 const engs = HP.reels.map(r => r.total && r.total.engagement).filter(v => v != null);
 const watch = HP.reels.map(r => r.total && r.total.watch_s).filter(v => v != null);
-$("kpis").innerHTML = `<div><div class="v">${fmt(fol)}</div><div class="k">Followers</div></div>
-  <div><div class="v">${fmt(avg(mains))}</div><div class="k">Avg ${MAIN_LABEL} per reel, ${HP.label}</div></div>
-  <div><div class="v">${engs.length ? pct(avg(engs)) : fmt(avg(R.map(r => r.total.comments).filter(v => v != null)))}</div><div class="k">${engs.length ? "Avg engagement" : "Avg comments"}, ${HP.label}</div></div>
-  <div><div class="v">${watch.length ? avg(watch).toFixed(1) + "s" : R.length}</div><div class="k">${watch.length ? "Avg watch time, " + HP.label : "Reels tracked"}</div></div>`;
+// change vs the period before: followers vs 30 days ago, reels vs the 90 days before
+const f30 = followersAgo(30), PP = HP.label === "last 90 days" ? prevPool(90) : [], ok = PP.length >= 3;
+const pvs = `vs the 90 days before (${PP.length} reels)`;
+const pavg = k => ok ? avg(PP.map(r => r.total && r.total[k]).filter(v => v != null)) : null;
+$("kpis").innerHTML = `<div><div class="v">${fmt(fol)}</div>${f30 ? chg(fol, f30.n, "vs " + f30.date) : ""}<div class="k">Followers${f30 ? ", change in 30 days" : ""}</div></div>
+  <div><div class="v">${fmt(avg(mains))}</div>${HP.label === "last 90 days" ? viewsChg(HP.reels, PP, 90) : ""}<div class="k">Avg ${MAIN_LABEL} per reel, ${HP.label}</div></div>
+  <div><div class="v">${engs.length ? pct(avg(engs)) : fmt(avg(R.map(r => r.total.comments).filter(v => v != null)))}</div>${engs.length ? chg(avg(engs), pavg("engagement"), pvs, { pts: true }) : ""}<div class="k">${engs.length ? "Avg engagement" : "Avg comments"}, ${HP.label}</div></div>
+  <div><div class="v">${watch.length ? avg(watch).toFixed(1) + "s" : R.length}</div>${watch.length ? chg(avg(watch), pavg("watch_s"), pvs) : ""}<div class="k">${watch.length ? "Avg watch time, " + HP.label : "Reels tracked"}</div></div>`;
 
 // ---------- stories ----------
 (function stories() {
