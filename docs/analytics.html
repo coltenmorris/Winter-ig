@@ -194,14 +194,26 @@ function renderSummary(g) {
   const viewsOf = p => p.adays ? p.aviews : (HAS_VIEWS && p.videos ? p.views : null);
   const engOf = p => p.adays && p.idays === p.adays && p.aviews ? p.ainter / p.aviews : (p.videos && p.views ? p.inter / p.views : null);
   const dash = `<span class="na">-</span>`;
+  // Empty periods from before last month are tucked away behind a "Show more" toggle.
+  const now = new Date(), cutoff = `${now.getMonth() ? now.getFullYear() : now.getFullYear() - 1}-${p2(now.getMonth() || 12)}-01`;
+  const isOldEmpty = k => (k.length === 7 ? k + "-01" : k) < cutoff && !P[k].videos && viewsOf(P[k]) == null && P[k].followers == null;
+  const nHidden = keys.filter(isOldEmpty).length;
   const rows = keys.map((k, i) => {
     const p = P[k], prev = keys.slice(i + 1).map(x => P[x].followers).find(v => v != null), v = viewsOf(p), e = engOf(p);
     const fc = p.followers != null && prev != null && p.followers !== prev ? `<small>${p.followers - prev > 0 ? "+" : ""}${(p.followers - prev).toLocaleString()}</small>` : "";
-    return `<div class="ps"><span>${periodLabel(k, g)}</span><span class="n hide-sm">${p.videos}</span>
+    return `<div class="ps${isOldEmpty(k) ? " old-empty" : ""}"><span>${periodLabel(k, g)}</span><span class="n hide-sm">${p.videos}</span>
       <span class="n">${v != null ? fmt(v) : dash}</span><span class="n hide-sm">${p.videos ? fmt(p.likes) : dash}</span>
       <span class="n">${e != null ? pct(e) : dash}</span><span class="n">${p.followers != null ? fmt(p.followers) : dash}${fc}</span></div>`;
   });
-  $("ptable").innerHTML = `<div class="ps head"><span>Period</span><span class="n hide-sm">Videos</span><span class="n">Views</span><span class="n hide-sm">Likes</span><span class="n">Engagement</span><span class="n">Followers</span></div>` + rows.join("");
+  $("ptable").innerHTML = `<div class="ps head"><span>Period</span><span class="n hide-sm">Videos</span><span class="n">Views</span><span class="n hide-sm">Likes</span><span class="n">Engagement</span><span class="n">Followers</span></div>` + rows.join("") +
+    (nHidden ? `<button class="ps-more" type="button" aria-expanded="false">Show ${nHidden} earlier ${nHidden === 1 ? "period" : "periods"} with no data</button>` : "");
+  const more = $("ptable").querySelector(".ps-more");
+  if (more) more.addEventListener("click", () => {
+    const open = $("ptable").classList.toggle("show-old");
+    more.setAttribute("aria-expanded", open);
+    more.textContent = open ? "Show less" : `Show ${nHidden} earlier ${nHidden === 1 ? "period" : "periods"} with no data`;
+  });
+  $("ptable").classList.remove("show-old");
   // Bar chart of views (or likes) per period, oldest to newest
   const pts = keys.filter(k => (HAS_VIEWS ? viewsOf(P[k]) : P[k].likes) != null && (HAS_VIEWS || P[k].videos)).reverse(),
     vals = pts.map(k => HAS_VIEWS ? viewsOf(P[k]) : P[k].likes);
