@@ -1,5 +1,7 @@
 // Shared helpers for both pages. Data comes from data.js (window.DATA), rebuilt daily.
 const D = window.DATA;
+// Deals links only show on devices that have unlocked the deals pages; brands viewing the media kit don't see them.
+try { if (localStorage.getItem("deals-key")) document.querySelectorAll("nav.top a.priv").forEach(a => { a.hidden = false; }); } catch (e) {}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => {
   if (n === null || n === undefined || Number.isNaN(n)) return "n/a";

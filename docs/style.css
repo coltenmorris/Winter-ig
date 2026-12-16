@@ -37,6 +37,10 @@ nav.top a.home { margin-right: auto; font-weight: 700; letter-spacing: -.01em; c
 nav.top a.home:hover { color: var(--fern); }
 nav.top a { text-decoration: none; color: var(--stone); font-weight: 500; }
 nav.top a[aria-current] { color: var(--mist); }
+nav.top a[hidden] { display: none; }
+details.how { margin: -6px 0 18px; color: var(--stone); font-size: .9rem; max-width: 62ch; }
+details.how summary { cursor: pointer; color: var(--fern); width: max-content; }
+details.how[open] summary { margin-bottom: 6px; }
 
 h1, h2, h3 { font-weight: 700; color: var(--mist); margin: 0; letter-spacing: -.035em; }
 h2 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1; margin: 4.5rem 0 .6rem; padding-top: 16px; border-top: 1px solid var(--rule); }
@@ -242,7 +246,9 @@ table.ms td { font-size: 1.15rem; font-weight: 700; letter-spacing: -.03em; }
 
 @media (max-width: 760px) {
   .wrap { padding: 20px 16px 56px; }
-  nav.top { margin-bottom: 30px; }
+  nav.top { margin-bottom: 30px; flex-wrap: nowrap; gap: 18px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+    padding-right: 24px; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  nav.top::-webkit-scrollbar { display: none; }
   .hero { grid-template-columns: 1fr; }
   .hero .count { order: 0; text-align: left; padding-bottom: 22px; }
   .board, .kpis { grid-template-columns: repeat(2, 1fr); }
