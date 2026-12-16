@@ -6,8 +6,8 @@
 <title>Creator Analytics</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2254%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-size=%2280%22>❄️</text></svg>">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=202612160615">
-<link rel="stylesheet" href="thermal.css?v=202612160615">
+<link rel="stylesheet" href="style.css?v=202612160626">
+<link rel="stylesheet" href="thermal.css?v=202612160626">
 <script>try{if(localStorage.getItem("bg")==="static")document.documentElement.classList.add("bg-static")}catch(e){}</script>
 </head>
 <body>
@@ -36,40 +36,42 @@
   <div class="glass panel" id="pchart"></div>
   <div class="glass" id="ptable"></div>
 
-  <h2>Posting calendar</h2>
-  <p class="lede">Each day shows how many times you posted. Tap a day to list what you posted, or pick a date range below.</p>
+  <h2 id="reelsh">Reels and posts</h2>
+  <p class="lede">Everything you posted. Tap a day in the calendar or a reel in the list for its numbers.</p>
   <div class="calbar">
-    <div class="seg" role="group" aria-label="Show" id="kindseg"><button aria-pressed="true" data-k="all">Total</button><button aria-pressed="false" data-k="reel">Reels</button><button aria-pressed="false" data-k="post">Posts</button><button aria-pressed="false" data-k="story">Stories</button></div>
-    <div class="seg" role="group" aria-label="View" id="spanseg"><button aria-pressed="true" data-s="3">3 months</button><button aria-pressed="false" data-s="1">1 month</button></div>
-    <label class="f mpick"><span id="mlabel">Ending month</span><select id="month"></select></label>
+    <div class="seg" role="group" aria-label="Show as" id="viewseg"><button aria-pressed="true" data-v="list">List</button><button aria-pressed="false" data-v="cal">Calendar</button></div>
+    <div class="seg" role="group" aria-label="Show" id="kindseg"><button aria-pressed="true" data-k="all">All</button><button aria-pressed="false" data-k="reel">Reels</button><button aria-pressed="false" data-k="post">Posts</button><button aria-pressed="false" data-k="story">Stories</button></div>
   </div>
-  <div class="legend" id="callegend"></div>
-  <div class="minis" id="minis"></div>
-  <div class="summary" id="msum"></div>
-
-  <h2 id="rangeh">In a range</h2>
-  <div class="controls range">
-    <label class="f">Date range<select id="preset">
-      <option value="shown">Shown months</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
-      <option value="90">Last 90 days</option><option value="all">All time</option><option value="custom">Custom dates</option></select></label>
-    <label class="f">Sort by<select id="sort"></select></label>
-    <label class="f cd">From<input type="date" id="from"></label>
-    <label class="f cd">To<input type="date" id="to"></label>
+  <div id="v-cal" hidden>
+    <div class="calbar">
+      <div class="seg" role="group" aria-label="View" id="spanseg"><button aria-pressed="true" data-s="3">3 months</button><button aria-pressed="false" data-s="1">1 month</button></div>
+      <label class="f mpick"><span id="mlabel">Ending month</span><select id="month"></select></label>
+    </div>
+    <div class="legend" id="callegend"></div>
+    <div class="minis" id="minis"></div>
+    <div class="summary" id="msum"></div>
   </div>
-  <div class="summary" id="rsum"></div>
-  <div id="rlist"></div>
+  <div id="v-list">
+    <div class="controls range">
+      <label class="f">Date range<select id="preset">
+        <option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
+        <option value="90">Last 90 days</option><option value="shown">Calendar months</option><option value="custom">Custom dates</option></select></label>
+      <label class="f">Sort by<select id="sort"></select></label>
+      <label class="f cd">From<input type="date" id="from"></label>
+      <label class="f cd">To<input type="date" id="to"></label>
+    </div>
+    <div class="summary" id="rsum"></div>
+    <div id="rlist"></div>
+  </div>
 
   <h2>Stories</h2>
   <p class="lede" id="stlede"></p>
   <section class="kpis glass" id="stkpis"></section>
   <div id="stdays"></div>
 
-  <h2>All reels</h2>
-  <p class="lede">Newest first. Tap a reel for its first 24 hours, first week and totals.</p>
-  <div class="glass" id="list"></div>
   <div class="foot">Data from the Instagram API, refreshed by the daily sync.</div>
 </div>
-<script src="data.js?v=202612160615"></script>
+<script src="data.js?v=202612160626"></script>
 <script>
 if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   document.addEventListener("DOMContentLoaded", () => {
@@ -83,7 +85,7 @@ if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   window.__EMPTY = true;
 }
 </script>
-<script src="common.js?v=202612160615"></script>
+<script src="common.js?v=202612160626"></script>
 <script>
 if (!window.__EMPTY) {
 mark("an");
@@ -326,7 +328,6 @@ function renderRange() {
     likes: r => -(r.total.likes ?? -1), comments: r => -(r.total.comments ?? -1), replies: r => -(r.replies ?? -1) }[$("sort").value];
   const list = items().filter(r => r.date >= from && r.date <= to).sort((a, b) => get(a) - get(b));
   const tot = list.map(r => val(r)).filter(v => v != null).reduce((x, y) => x + y, 0);
-  $("rangeh").textContent = { all: "Posts and reels", reel: "Reels", post: "Posts", story: "Stories" }[kind] + " in a range";
   $("rsum").innerHTML = `<span><b>${list.length}</b>${NOUN[kind]}, ${esc(label)}</span><span><b>${fmt(tot)}</b>${MAIN_LABEL}</span>
     <span><b>${list.length ? fmt(tot / list.length) : 0}</b>${MAIN_LABEL} each on average</span>`;
   if (kind === "story") {
@@ -346,10 +347,13 @@ function renderRange() {
 }
 
 const rerender = () => { renderCalendar(); renderRange(); };
+const showView = v => { $("v-cal").hidden = v !== "cal"; $("v-list").hidden = v !== "list";
+  $("viewseg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v)); };
+$("viewseg").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) showView(b.dataset.v); });
 $("minis").addEventListener("click", e => {
   const b = e.target.closest(".mday[data-day]"); if (!b) return;
-  selected = b.dataset.day; $("preset").value = "custom"; $("from").value = $("to").value = selected; rerender();
-  $("rangeh").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  selected = b.dataset.day; $("preset").value = "custom"; $("from").value = $("to").value = selected; showView("list"); rerender();
+  $("reelsh").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 });
 $("kindseg").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
   kind = b.dataset.k; $("kindseg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fillSorts(); fillMonths(); rerender(); });
@@ -393,11 +397,6 @@ $("tags").innerHTML = rows.length ? rows.slice(0, 3).map(tagRow).join("") +
   (rows.length > 3 ? `<details class="more"><summary>Show all ${rows.length} hashtags</summary>${rows.slice(3).map(tagRow).join("")}</details>` : "")
   : `<p class="lede">Use hashtags on a few reels to compare topics.</p>`;
 
-// ---------- all reels ----------
-showFew($("list"), R.map(r => `<button class="rl" onclick="openReel('${r.id}')"><span class="t">${esc(r.title)}${r.trial ? '<span class="tag">Trial</span>' : ""}${r.ad ? `<span class="tag">Ad${r.brand ? ": " + esc(r.brand) : ""}</span>` : ""}
-    <small>${fmtDate(r.posted, { month: "short", day: "numeric", year: "numeric" })}, ${fmtTime(r.posted)}</small></span>
-    <span class="n">${fmt(val(r))}</span><span class="n">${HAS_VIEWS ? pct(r.total.engagement) : fmt(r.total.comments)}</span>
-    <span class="n hide-sm">${HAS_VIEWS ? (r.total.watch_s != null ? r.total.watch_s + "s" : "n/a") : fmt(r.total.shares)}</span></button>`), { head: `<div class="rl head"><span>Reel</span><span class="n">${HAS_VIEWS ? "Views" : "Likes"}</span><span class="n">${HAS_VIEWS ? "Engagement" : "Comments"}</span><span class="n hide-sm">${HAS_VIEWS ? "Watch" : "Shares"}</span></div>`, n: 10 });
 }
 </script>
 </body>
