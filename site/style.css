@@ -194,7 +194,7 @@ input[type="date"] { font: inherit; font-size: .95rem; color: var(--mist); backg
 .seg button[aria-pressed="true"] { background: var(--mist); color: var(--abyss); }
 #pchart { margin-bottom: 14px; }
 .ps { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)); gap: 0 12px; align-items: center;
-  padding: 11px 16px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  padding: 11px 16px; border-bottom: 1px solid var(--rule); }
 .ps.head { color: var(--stone); font-size: .82rem; font-weight: 500; }
 .ps .n { text-align: right; }
 .ps small { display: block; color: var(--fern); font-size: .78rem; }

@@ -173,9 +173,9 @@ function periodKey(dateStr, g) {
 }
 function periodLabel(k, g) {
   if (g === "month") return new Date(k + "-15").toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  const d = new Date(k + "T12:00");
-  if (g === "week") return "Week of " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const d = new Date(k + "T12:00"), yr = d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {};
+  if (g === "week") return "Week of " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...yr });
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", ...yr });
 }
 function renderSummary(g) {
   // Videos (and their likes) are grouped by the day they were posted. Views and engagement use
@@ -223,16 +223,19 @@ function renderSummary(g) {
   const pts = keys.filter(k => (HAS_VIEWS ? viewsOf(P[k]) : P[k].likes) != null && (HAS_VIEWS || P[k].videos)).reverse(),
     vals = pts.map(k => HAS_VIEWS ? viewsOf(P[k]) : P[k].likes);
   const w = Math.max(340, Math.min(900, $("pchart").clientWidth - 40)), bw = (w - 52) / Math.max(pts.length, 1);
-  // Label every bar; tilt the labels when bars are too narrow for flat text.
+  // Flat labels, only as many as fit: every Nth bar, counted back from the newest so it is always labelled.
   const short = k => g === "month" ? new Date(k + "-15").toLocaleDateString("en-US", { month: "short", year: "2-digit" })
     : new Date(k + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const tilt = bw < 46, pad = { l: 44, r: 8, t: 10, b: tilt ? 52 : 30 }, h = (w < 500 ? 190 : 220) + pad.b - 30;
+  const labelW = 56, step = Math.max(1, Math.ceil(labelW / bw)), n = pts.length;
+  const pad = { l: 44, r: 8, t: 10, b: 30 }, h = w < 500 ? 190 : 220;
   const max = Math.max(...vals, 1), Y = v => h - pad.b - v / max * (h - pad.t - pad.b);
   $("pchart").innerHTML = pts.length ? `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${MAIN_LABEL} per period">
     ${[0, .5, 1].map(f => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="rgba(211,219,207,.12)"/><text x="${pad.l - 6}" y="${Y(max * f) + 4}" text-anchor="end">${fmt(max * f)}</text>`).join("")}
-    ${pts.map((k, i) => { const cx = pad.l + i * bw + bw / 2, ly = h - pad.b + 14;
-      return `<rect x="${pad.l + i * bw + bw * .15}" y="${Y(vals[i])}" width="${bw * .7}" height="${h - pad.b - Y(vals[i])}" fill="${vals[i] === max ? "#E6D49C" : "#4E6A47"}"><title>${periodLabel(k, g)}: ${vals[i].toLocaleString()} ${MAIN_LABEL}</title></rect>
-      <text x="${cx}" y="${ly}" text-anchor="${tilt ? "end" : "middle"}"${tilt ? ` transform="rotate(-45 ${cx} ${ly})"` : ""}>${short(k)}</text>`; }).join("")}
+    ${pts.map((k, i) => { const cx = pad.l + i * bw + bw / 2, ly = h - pad.b + 16, lab = (n - 1 - i) % step === 0;
+      const anchor = cx - labelW / 2 < pad.l - 6 ? "start" : cx + labelW / 2 > w ? "end" : "middle";
+      const lx = anchor === "start" ? Math.max(cx - bw / 2, 4) : anchor === "end" ? Math.min(cx + bw / 2, w) : cx;
+      return `<rect x="${pad.l + i * bw + bw * .15}" y="${Y(vals[i])}" width="${Math.max(bw * .7, 1.5)}" height="${h - pad.b - Y(vals[i])}" fill="${vals[i] === max ? "#E6D49C" : "#4E6A47"}"><title>${periodLabel(k, g)}: ${vals[i].toLocaleString()} ${MAIN_LABEL}</title></rect>`
+        + (lab ? `<line x1="${cx}" x2="${cx}" y1="${h - pad.b}" y2="${h - pad.b + 4}" stroke="rgba(211,219,207,.35)"/><text x="${lx}" y="${ly}" text-anchor="${anchor}">${short(k)}</text>` : ""); }).join("")}
   </svg>` : `<p class="lede">No videos yet.</p>`;
 }
 $("gran").addEventListener("click", e => {
