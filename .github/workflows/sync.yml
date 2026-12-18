@@ -24,7 +24,7 @@ jobs:
     env:
       TZ: America/Los_Angeles   # snapshot dates follow Pacific days, like the dashboard
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 100   # enough history to find the last full sync below
 
@@ -40,7 +40,7 @@ jobs:
             echo "Last full sync was ${age} hours ago; skipping."; echo "run=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.when.outputs.run == 'true'
         with:
           python-version: "3.12"
