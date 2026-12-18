@@ -6,8 +6,8 @@
 <title>Creator Analytics</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2254%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-size=%2280%22>❄️</text></svg>">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=202612182300">
-<link rel="stylesheet" href="thermal.css?v=202612182300">
+<link rel="stylesheet" href="style.css?v=202612182304">
+<link rel="stylesheet" href="thermal.css?v=202612182304">
 <script>try{if(localStorage.getItem("bg")==="static")document.documentElement.classList.add("bg-static")}catch(e){}</script>
 </head>
 <body>
@@ -64,12 +64,19 @@
   <section class="kpis glass" id="stkpis"></section>
   <div id="stdays"></div>
 
+  <section id="adsec" hidden>
+  <h2>Sponsored posts</h2>
+  <p class="lede" id="adlede"></p>
+  <section class="kpis glass" id="adkpis"></section>
+  <div class="glass" id="adlist" style="margin-top:14px"></div>
+  </section>
+
   <h2>All reels</h2>
   <p class="lede">Newest first. Tap a reel for its first 24 hours, first week and totals.</p>
   <div class="glass" id="list"></div>
   <div class="foot">Data from the Instagram API, refreshed by the daily sync.</div>
 </div>
-<script src="data.js?v=202612182300"></script>
+<script src="data.js?v=202612182304"></script>
 <script>
 if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   document.addEventListener("DOMContentLoaded", () => {
@@ -83,7 +90,7 @@ if (!window.DATA || (!DATA.reels.length && !DATA.followers.length)) {
   window.__EMPTY = true;
 }
 </script>
-<script src="common.js?v=202612182300"></script>
+<script src="common.js?v=202612182304"></script>
 <script>
 if (!window.__EMPTY) {
 mark("an");
@@ -392,6 +399,25 @@ const tagRow = ([t, a, n]) => `<div class="row"><span class="lbl">#${esc(t)}</sp
 $("tags").innerHTML = rows.length ? rows.slice(0, 3).map(tagRow).join("") +
   (rows.length > 3 ? `<details class="more"><summary>Show all ${rows.length} hashtags</summary>${rows.slice(3).map(tagRow).join("")}</details>` : "")
   : `<p class="lede">Use hashtags on a few reels to compare topics.</p>`;
+
+// ---------- sponsored posts (internal only; never shown on the media kit) ----------
+(function sponsored() {
+  const A = ALL.filter(r => r.ad).sort((a, b) => b.posted.localeCompare(a.posted));
+  if (!A.length) { $("adsec").remove(); return; }
+  $("adsec").hidden = false;
+  const vals = A.map(r => val(r)).filter(v => v != null), eng = A.map(r => r.total && r.total.engagement).filter(v => v != null);
+  const brands = [...new Set(A.map(r => r.brand).filter(Boolean))];
+  $("adlede").textContent = `Reels and posts tagged as ads${brands.length ? " for " + brands.join(", ") : ""}. They're left out of the averages above and on the media kit.`;
+  $("adkpis").innerHTML = `<div><div class="v">${A.length}</div><div class="k">Sponsored ${A.length === 1 ? "post" : "posts"}</div></div>
+    <div><div class="v">${fmt(avg(vals))}</div><div class="k">Avg ${MAIN_LABEL} per ad</div></div>
+    <div><div class="v">${eng.length ? pct(avg(eng)) : "n/a"}</div><div class="k">Avg engagement on ads</div></div>
+    <div><div class="v">${fmt(vals.reduce((s, x) => s + x, 0))}</div><div class="k">Total ${MAIN_LABEL} delivered</div></div>`;
+  $("adlist").innerHTML = `<div class="rl head"><span>Ad</span><span class="n">${HAS_VIEWS ? "Views" : "Likes"}</span><span class="n">${HAS_VIEWS ? "Engagement" : "Comments"}</span><span class="n hide-sm">${HAS_VIEWS ? "Watch" : "Shares"}</span></div>` +
+    A.map(r => `<button class="rl" onclick="openReel('${r.id}')"><span class="t">${esc(r.title)}${r.brand ? `<span class="tag">${esc(r.brand)}</span>` : ""}
+    <small>${fmtDate(r.posted, { month: "short", day: "numeric", year: "numeric" })}, ${fmtTime(r.posted)}</small></span>
+    <span class="n">${fmt(val(r))}</span><span class="n">${HAS_VIEWS ? pct(r.total.engagement) : fmt(r.total.comments)}</span>
+    <span class="n hide-sm">${HAS_VIEWS ? (r.total.watch_s != null ? r.total.watch_s + "s" : "n/a") : fmt(r.total.shares)}</span></button>`).join("");
+})();
 
 // ---------- all reels ----------
 showFew($("list"), R.map(r => `<button class="rl" onclick="openReel('${r.id}')"><span class="t">${esc(r.title)}${r.trial ? '<span class="tag">Trial</span>' : ""}${r.ad ? `<span class="tag">Ad${r.brand ? ": " + esc(r.brand) : ""}</span>` : ""}
