@@ -31,8 +31,8 @@ with st.sidebar:
 media, snaps, acct, daily, demo, profile = load()
 t = flags_mod.ensure_tags(video_table(media, snaps, window))
 t = t[t["kind"] == "reel"] if not t.empty else t  # analytics are reels only; the calendar covers posts too
-st.caption("Tip: open any reel and use Portfolio to tag it as an ad. Ads leave your organic stats on the media kit "
-           "and appear under Brand partnerships.")
+st.caption("Tip: open any reel and use Portfolio to tag it as an ad. Ads are left out of the media kit's stats "
+           "and appear under Sponsored posts on this page.")
 st.header("Creator analytics")
 from live import live_followers  # noqa: E402
 live_followers(int(acct["followers"].iloc[-1]) if not acct.empty else None)
@@ -269,6 +269,32 @@ if t["is_trial"].sum() > 0:
           <span><b>{g['engagement_rate'].mean():.1%}</b>engagement</span>
           <span><b>{g['avg_watch_s'].mean():.1f}s</b>avg watch</span></div></div>""", unsafe_allow_html=True)
 
+# ---------------- sponsored posts (internal only; never shown on the media kit) ----------------
+ads = t[t["is_ad"] == 1].sort_values("posted_at", ascending=False)
+if not ads.empty:
+    _rail_extra.append("Sponsored posts")
+    st.markdown("## Sponsored posts")
+    a_brands = sorted({b for b in ads["brand"] if b})
+    st.markdown(f'<p class="lede">Reels tagged as ads{" for " + html.escape(", ".join(a_brands)) if a_brands else ""}. '
+                "They're left out of the media kit's stats.</p>", unsafe_allow_html=True)
+    a_eng = ads["engagement_rate"].mean()
+    st.markdown(f"""<div class="glass panel"><div class="summary">
+      <span><b>{len(ads)}</b>sponsored {"post" if len(ads) == 1 else "posts"}</span>
+      <span><b>{fmt_num(ads['views'].mean())}</b>avg views per ad</span>
+      <span><b>{f"{a_eng:.1%}" if a_eng == a_eng else "n/a"}</b>avg engagement</span>
+      <span><b>{fmt_num(ads['views'].sum())}</b>total views delivered</span></div></div>""", unsafe_allow_html=True)
+    arows = ['<div class="rl head"><span>Ad</span><span class="n">Views</span>'
+             '<span class="n">Engagement</span><span class="n hide-sm">Watch</span></div>']
+    for _, r in ads.iterrows():
+        brand = f'<span class="trial">{html.escape(r["brand"])}</span>' if r["brand"] else ""
+        watch = f"{r['avg_watch_s']:.1f}s" if pd.notna(r["avg_watch_s"]) else ""
+        eng = f"{r['engagement_rate']:.1%}" if pd.notna(r["engagement_rate"]) else "n/a"
+        arows.append(f'<div class="rl"><span class="t">{html.escape(r["title"])}{brand}'
+                     f'<small>{r["posted_at"]:%b %-d, %-I:%M %p}</small></span>'
+                     f'<span class="n">{fmt_num(r["views"])}</span><span class="n">{eng}</span>'
+                     f'<span class="n hide-sm">{watch}</span></div>')
+    st.markdown('<div class="glass" style="margin-top:14px">' + "".join(arows) + "</div>", unsafe_allow_html=True)
+
 # ---------------- all reels (no sideways scrolling) ----------------
 st.markdown("## All reels")
 st.markdown('<p class="lede">Newest first. Pick a reel to see its first 24 hours, first week and totals, '
@@ -293,4 +319,4 @@ for i, r in show_few(order, "reels_open", 10).iterrows():
 st.markdown('<div class="glass">' + "".join(rows) + "</div>", unsafe_allow_html=True)
 show_few_button(order, "reels_open", 10)
 section_rail(["Summary by period", "Stories", "When to post", "What your audience responds to"]
-             + (["Trial reels vs regular reels"] if "Trial reels vs regular reels" in _rail_extra else []) + ["All reels"])
+             + [x for x in ("Trial reels vs regular reels", "Sponsored posts") if x in _rail_extra] + ["All reels"])
